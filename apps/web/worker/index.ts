@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { verifyAdmin } from "./access.ts";
 import { createAuth, hasGoogle } from "./auth.ts";
 import { receiveMail } from "./contact.ts";
+import { latestDesktop } from "./desktop.ts";
 import { createDb } from "./db.ts";
 import type { AppEnv } from "./env.ts";
 import { clientKey, fail, isSameOrigin, type HonoEnv } from "./http.ts";
@@ -23,6 +24,7 @@ const app = new Hono<HonoEnv>()
     if (c.res.status !== 101) c.header("cache-control", "no-store");
   })
   .get("/config", (c) => c.json({ google: hasGoogle(c.env) }))
+  .get("/desktop/latest.json", latestDesktop)
   .on(["GET", "POST"], "/auth/*", async (c) => {
     if (c.req.method === "POST") {
       const { success } = await c.env.AUTH_LIMIT.limit({ key: clientKey(c.req.raw) });

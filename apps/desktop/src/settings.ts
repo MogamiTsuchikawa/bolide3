@@ -40,3 +40,7 @@ export const flowOptions = (s: Settings, screenHeight: number): FlowOptions => (
   animateStamps: s.animateStamps,
   confetti: s.confetti,
 });
+
+const DAY = 86_400_000;
+/** 前に調べてから1日たったか。時計が戻されたときも調べる */
+export const isCheckDue = (checkedAt: number | null, now: number): boolean => checkedAt === null || Math.abs(now - checkedAt) >= DAY;

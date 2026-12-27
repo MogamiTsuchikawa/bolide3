@@ -41,3 +41,9 @@ ol{margin:0;padding-left:1.6em}ol li{margin-bottom:6px}
 .recent .btn{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-inline:12px}
 .recent .btn:active:not(:disabled){padding-inline:13px 11px}
 .recent .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status>button{flex:1;border:0;padding:2px 8px;background:#ffffe1;text-align:left;text-decoration:underline;cursor:pointer;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status>button:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.notes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow-y:auto;user-select:text}
+progress{appearance:none;display:block;width:100%;height:24px;padding:3px;background:#fff;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
+progress::-webkit-progress-bar{background:none}
+progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,var(--navy) 0 10px,transparent 10px 12px)}

@@ -1,4 +1,9 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+mod update;
+
+use std::sync::{
+    Mutex, MutexGuard, PoisonError,
+    atomic::{AtomicBool, Ordering},
+};
 
 use serde::Serialize;
 use tauri::{
@@ -18,6 +23,54 @@ const CONTROL_MARGIN: f64 = 24.0;
 /// 見本を流しているだけかどうか
 #[derive(Default)]
 struct TestFlow(AtomicBool);
+
+/// 今していること。配信と更新が重ならないようにする
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum Activity {
+    #[default]
+    Idle,
+    Flowing,
+    Updating,
+}
+
+#[derive(Default)]
+struct Current(Mutex<Activity>);
+
+impl Current {
+    fn lock(&self) -> MutexGuard<'_, Activity> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn get(&self) -> Activity {
+        *self.lock()
+    }
+
+    /// 何もしていなければ始める。ほかのことをしていれば、それを返す。
+    /// 戻り値を捨てると終わりになる。
+    fn begin(&self, next: Activity) -> Result<Running<'_>, Activity> {
+        let mut now = self.lock();
+        if *now != Activity::Idle {
+            return Err(*now);
+        }
+        *now = next;
+        Ok(Running(self, next))
+    }
+
+    fn end(&self, activity: Activity) {
+        let mut now = self.lock();
+        if *now == activity {
+            *now = Activity::Idle;
+        }
+    }
+}
+
+struct Running<'a>(&'a Current, Activity);
+
+impl Drop for Running<'_> {
+    fn drop(&mut self) {
+        self.0.end(self.1);
+    }
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -69,8 +122,13 @@ fn list_displays(app: AppHandle) -> Result<Vec<Display>, String> {
 /// Windows ではウィンドウ作成を同期コマンドで行うと固まるため async にしている。
 #[tauri::command]
 async fn start_flow(app: AppHandle, display: Option<usize>, test: bool) -> Result<(), String> {
-    if app.get_webview_window(OVERLAY).is_some() {
-        return Ok(());
+    match app.state::<Current>().begin(Activity::Flowing) {
+        // 終わりは close_flow_windows で決める
+        Ok(running) => std::mem::forget(running),
+        Err(Activity::Updating) => {
+            return Err("更新しています。終わるまでお待ちください。".into());
+        }
+        Err(_) => return Ok(()),
     }
     app.state::<TestFlow>().0.store(test, Ordering::Relaxed);
     let result = open_flow_windows(&app, display);
@@ -279,6 +337,7 @@ fn close_flow_windows(app: &AppHandle) {
         }
     }
     set_flowing(app, false);
+    app.state::<Current>().end(Activity::Flowing);
     show_main(app);
 }
 
@@ -297,7 +356,12 @@ async fn stop_flow(app: AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let context = tauri::generate_context!();
+    let mut builder = tauri::Builder::default();
+    if update::is_enabled(context.config()) {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    }
+    builder
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if app.get_webview_window(OVERLAY).is_none() {
                 show_main(app);
@@ -306,10 +370,14 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .manage(TestFlow::default())
+        .manage(Current::default())
         .setup(|app| {
+            // macOS では更新のあと背面で起動し直されるので、設定画面を前に出す
+            if let Some(main) = app.get_webview_window(MAIN) {
+                let _ = main.set_focus();
+            }
             #[cfg(debug_assertions)]
             smoke::run_if_requested(app.handle());
-            let _ = app;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -317,7 +385,10 @@ pub fn run() {
             start_flow,
             stop_flow,
             is_test_flow,
-            hide_control
+            hide_control,
+            update::app_info,
+            update::check_update,
+            update::install_update
         ])
         .on_window_event(|window, event| {
             // 設定画面を閉じたらアプリを終える
@@ -325,8 +396,34 @@ pub fn run() {
                 window.app_handle().exit(0);
             }
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("bolide3 を起動できませんでした");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 配信と更新は重ならない() {
+        let current = Current::default();
+        let updating = current.begin(Activity::Updating).unwrap();
+        assert_eq!(
+            current.begin(Activity::Flowing).err(),
+            Some(Activity::Updating)
+        );
+        // 配信の後片付けが遅れて届いても、更新中の印は消えない
+        current.end(Activity::Flowing);
+        assert_eq!(current.get(), Activity::Updating);
+        drop(updating);
+        std::mem::forget(current.begin(Activity::Flowing).unwrap());
+        assert_eq!(
+            current.begin(Activity::Updating).err(),
+            Some(Activity::Flowing)
+        );
+        current.end(Activity::Flowing);
+        assert_eq!(current.get(), Activity::Idle);
+    }
 }
 
 /// 開発ビルドで BOLIDE3_SMOKE=秒数 を付けて起動すると、見本を流して状態を JSON で出し、自動で終わる。
@@ -344,6 +441,10 @@ mod smoke {
             return;
         };
         let app = app.clone();
+        if std::env::var_os("BOLIDE3_SMOKE_UPDATE").is_some() {
+            tauri::async_runtime::spawn(update(app));
+            return;
+        }
         tauri::async_runtime::spawn(async move {
             std::thread::sleep(Duration::from_secs(2));
             let started = start_flow(app.clone(), None, true).await;
@@ -385,5 +486,41 @@ mod smoke {
             );
             app.exit(0);
         });
+    }
+
+    /// BOLIDE3_SMOKE_UPDATE も付けると、配信中に更新が動かないことを確かめてから、実際に更新する。
+    /// 起動し直した新しい版も同じように動き、新しい版がなくなったところで終わる。
+    /// macOS では起動し直すと出力がつながらないので、入れ替わった版の番号で確かめる。
+    async fn update(app: AppHandle) {
+        std::thread::sleep(Duration::from_secs(2));
+        let quiet = || tauri::ipc::Channel::new(|_| Ok(()));
+        let version = app.package_info().version.to_string();
+        let started = start_flow(app.clone(), None, true).await;
+        let checked = update::check_update(app.clone(), app.state()).await;
+        let installed = update::install_update(app.clone(), app.state(), quiet()).await;
+        println!(
+            "{}",
+            serde_json::json!({ "version": version, "flowing": {
+                "started": started.is_ok(),
+                "found": checked.ok().flatten().map(|v| v.version),
+                "install": installed.err(),
+            } })
+        );
+        stop_flow(app.clone()).await;
+        let found = update::check_update(app.clone(), app.state()).await;
+        let error = found.as_ref().err().cloned();
+        let found = found.ok().flatten().map(|v| v.version);
+        println!(
+            "{}",
+            serde_json::json!({ "version": version, "found": found, "error": error })
+        );
+        if found.is_some() {
+            let failed = update::install_update(app.clone(), app.state(), quiet()).await;
+            println!(
+                "{}",
+                serde_json::json!({ "version": version, "install": failed.err() })
+            );
+        }
+        app.exit(0);
     }
 }

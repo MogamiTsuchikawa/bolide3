@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
         APP_URL: bindings.text(local ? "http://localhost:5193" : `https://${site.domain}`),
         MAIL_FROM: bindings.text(site.mailFrom),
         CONTACT_EMAIL: bindings.text(site.contact ?? ""),
+        DESKTOP_UPDATES: bindings.text(site.desktopUpdates ?? ""),
         // Cloudflare Access のチームドメインと Application Audience。空のあいだは誰も管理画面に入れない
         ACCESS_TEAM_DOMAIN: bindings.text("https://mogami.cloudflareaccess.com"),
         ACCESS_AUD: bindings.text("c8910681bac9dfd024b859b2fc84de36f66a754dbb205725de69d6beb0a5f578"),

@@ -9,6 +9,8 @@ type Site = {
   privacy: string | null;
   /** Google アナリティクス 4 の測定ID。null なら計測しない */
   analytics: string | null;
+  /** 配布したデスクトップアプリに返す更新情報 (latest.json) の置き場所。アプリを配布しないなら null */
+  desktopUpdates: string | null;
 };
 
 export const site: Site = {
@@ -18,6 +20,7 @@ export const site: Site = {
   terms: "/terms",
   privacy: "/privacy",
   analytics: "G-J9XMFV6EH7",
+  desktopUpdates: "https://github.com/MogamiTsuchikawa/bolide3/releases/latest/download/latest.json",
 };
 
 const OFFICIAL = { domain: "bolide3.mogami.dev", analytics: "G-J9XMFV6EH7" };

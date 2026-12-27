@@ -116,9 +116,10 @@ Google アナリティクス 4 を使う。測定IDは `apps/web/site.config.ts`
 - [x] MIT ライセンスと、ほかの人が自分で運営するための設定の分離 (手順は `README.md`)
 - [ ] Google ログインを最後まで通す (Google の画面が開くところまで確認済み)
 - [ ] Windows の実機確認
-- [ ] CI、署名、インストーラー、リリース
+- [x] CI (Linux のみ)
+- [ ] リリース (手元の Mac でビルドする。残りは [auto-update.md](auto-update.md))
+- [x] デスクトップ版の自動更新の実装 ([auto-update.md](auto-update.md)。Mac で確認。公開はまだ)
 
 ## 未決定
 
 - [ ] Windows の実機確認をどう行うか
-- [ ] Mac / Windows の署名を行うか

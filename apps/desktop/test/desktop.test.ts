@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { RoomConnection, retryDelay, roomSocketUrl, type ConnectionState } from "../src/connection.ts";
-import { flowOptions, parseSettings, rememberRoom } from "../src/settings.ts";
+import { flowOptions, isCheckDue, parseSettings, rememberRoom } from "../src/settings.ts";
+import { createManifest } from "../scripts/manifest.ts";
 
 class FakeSocket {
   static all: FakeSocket[] = [];
@@ -75,4 +76,26 @@ describe("設定", () => {
     expect(s.recent.map((r) => r.id)).toEqual(["A3K7mC", "A3K7mG", "A3K7mF", "A3K7mE", "A3K7mD"]);
   });
   test("文字の大きさは画面の高さに合わせる", () => expect(flowOptions(parseSettings({}), 1000).size).toBe(60));
+});
+
+describe("更新", () => {
+  test("起動時と1日ごとに調べる", () => {
+    const day = 86_400_000, now = 10 * day;
+    expect(isCheckDue(null, now)).toBe(true);
+    expect(isCheckDue(now - day + 1, now)).toBe(false);
+    expect(isCheckDue(now - day, now)).toBe(true);
+    expect(isCheckDue(now + 2 * day, now)).toBe(true);
+  });
+
+  const input = { version: "0.2.0", notes: "直しました\n", date: new Date(0), downloads: "https://example.com/releases/download" };
+  test("Mac はどちらのCPUにも同じファイルを配る", () => {
+    const mac = { name: "a.app.tar.gz", signature: "sig-mac\n" }, windows = { name: "b.exe", signature: "sig-win" };
+    const { platforms, ...rest } = createManifest({ ...input, mac, windows });
+    expect(rest).toEqual({ version: "0.2.0", notes: "直しました", pub_date: "1970-01-01T00:00:00.000Z" });
+    const entry = { url: "https://example.com/releases/download/desktop-v0.2.0/a.app.tar.gz", signature: "sig-mac" };
+    expect(platforms).toEqual({ "darwin-aarch64": entry, "darwin-x86_64": entry, "windows-x86_64": { url: "https://example.com/releases/download/desktop-v0.2.0/b.exe", signature: "sig-win" } });
+  });
+  test("署名のないファイルは配らない", () => {
+    expect(() => createManifest({ ...input, windows: { name: "b.exe", signature: "" } })).toThrow();
+  });
 });

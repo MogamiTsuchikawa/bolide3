@@ -27,10 +27,11 @@ export const RoomStatus = ({ room }: { room: RoomInput }) => {
 
 type Props = {
   room: RoomInput; settings: Settings; patch: (changes: Partial<Settings>) => void; error: string | null; onError: (error: string | null) => void;
+  newVersion: string | undefined; onUpdate: () => void;
   onStart: (test: boolean) => void; onHelp: () => void; tour: boolean; onTour: (show: boolean) => void;
 };
 
-export const MainWindow = ({ room, settings: s, patch, error, onError, onStart, onHelp, tour, onTour }: Props) => {
+export const MainWindow = ({ newVersion, onUpdate, room, settings: s, patch, error, onError, onStart, onHelp, tour, onTour }: Props) => {
   const [tab, setTab] = useState<TabKey>("room");
   const flow = useRef<FlowHandle>(null);
   const options = useMemo(() => ({ ...flowOptions(s, PREVIEW_HEIGHT), sec: s.sec * 0.5 }), [s]);
@@ -42,7 +43,7 @@ export const MainWindow = ({ room, settings: s, patch, error, onError, onStart, 
 
   return (
     <Win icon drag className="fill" title="bolide3" onMinimize={minimize} onClose={closeWindow}
-      status={<><span><Lamp state={status.lamp} />{room.state.status === "online" ? "接続中" : room.state.status === "idle" ? "未接続" : status.text}</span><span>設定は自動で保存されます</span></>}>
+      status={<><span><Lamp state={status.lamp} />{room.state.status === "online" ? "接続中" : room.state.status === "idle" ? "未接続" : status.text}</span>{newVersion ? <button type="button" onClick={onUpdate}>新しい版 {newVersion} があります</button> : <span>設定は自動で保存されます</span>}</>}>
       <div className="body app">
         <div className="stack">
           <Monitor id="tour-preview"><FlowScreen ref={flow} options={options}>{s.showQr && <JoinCard roomId={s.roomId || SAMPLE_ID} scale={PREVIEW_HEIGHT / (display ? display.height / display.scale : 1080)} />}</FlowScreen></Monitor>

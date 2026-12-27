@@ -1,8 +1,9 @@
 import { Win } from "@bolide3/ui";
 import { useState, type ReactNode } from "react";
 import { closeWindow, openWeb } from "../bridge.ts";
+import { UpdateHelp, type UpdateCheck } from "./Update.tsx";
 
-export const Help = ({ onBack, onWizard }: { onBack: () => void; onWizard: () => void }) => {
+export const Help = ({ update, onUpdate, onBack, onWizard }: { update: UpdateCheck; onUpdate: () => void; onBack: () => void; onWizard: () => void }) => {
   const [index, setIndex] = useState(0);
   const topics: [string, ReactNode][] = [
     ["はじめかた", <><ol><li>Webでルームを作り、6文字のIDを確かめる</li><li>メイン画面の「ルーム」にIDを入れる</li><li>「発表の画面でためす」で見えかたを確かめる</li><li>「スタート」を押す</li></ol><div className="row"><button type="button" className="btn" onClick={onWizard}>はじめての案内をもう一度見る</button><button type="button" className="btn" onClick={() => openWeb("/rooms")}>Webでルームを作る</button></div></>],
@@ -13,6 +14,7 @@ export const Help = ({ onBack, onWizard }: { onBack: () => void; onWizard: () =>
     ["操作パネルが邪魔なとき", <p>操作パネルの最小化ボタンを押すと、画面から消えます。メニューバー（Windowsではタスクトレイ）の火球のアイコンから、もう一度出したり、一時停止や終了をしたりできます。</p>],
     ["接続が切れたら", <p>自動でつなぎ直します。黄色いランプのあいだは、そのまま待ってください。</p>],
     ["絵文字とスタンプ", <p>スタンプはコメントの中に混ぜて使えます。クラッカーが送られると、画面の両わきから紙吹雪が飛びます。止めたいときは「絵文字」タブで切れます。</p>],
+    ["版と更新", <UpdateHelp update={update} onUpdate={onUpdate} />],
   ];
   return (
     <Win drag className="fill" title="bolide3 ヘルプ" onClose={closeWindow}>

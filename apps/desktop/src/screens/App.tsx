@@ -4,6 +4,7 @@ import { RoomConnection, type ConnectionState } from "../connection.ts";
 import { rememberRoom, type Settings } from "../settings.ts";
 import { Help } from "./Help.tsx";
 import { MainWindow } from "./MainWindow.tsx";
+import { UpdateDialog, useUpdate } from "./Update.tsx";
 import { Wizard } from "./Wizard.tsx";
 
 export type RoomInput = { value: string; rejected: string | null; set: (value: string, rejected?: string | null) => void; state: ConnectionState };
@@ -17,6 +18,9 @@ export const App = ({ initial }: { initial: Settings }) => {
   const [state, setState] = useState<ConnectionState>({ status: "idle" });
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const update = useUpdate(running);
+  const [updating, setUpdating] = useState(false);
 
   const patch = (changes: Partial<Settings>) => setSettings((s) => ({ ...s, ...changes }));
 
@@ -61,6 +65,12 @@ export const App = ({ initial }: { initial: Settings }) => {
   const room: RoomInput = { value: code, rejected, state, set: (value, bad = null) => { setCode(value); setRejected(bad); } };
 
   if (screen === "wizard") return <Wizard room={room} settings={settings} onTest={() => void start(true)} onClose={closeWindow} onFinish={(showTour) => { patch({ onboarded: true }); setTour(showTour); setScreen("main"); }} />;
-  if (screen === "help") return <Help onBack={() => setScreen("main")} onWizard={() => setScreen("wizard")} />;
-  return <MainWindow room={room} settings={settings} patch={patch} error={error} onError={setError} onStart={(test) => void start(test)} onHelp={() => setScreen("help")} tour={tour} onTour={setTour} />;
+  return (
+    <>
+      {screen === "help"
+        ? <Help update={update} onUpdate={() => setUpdating(true)} onBack={() => setScreen("main")} onWizard={() => setScreen("wizard")} />
+        : <MainWindow newVersion={update.found?.version} onUpdate={() => setUpdating(true)} room={room} settings={settings} patch={patch} error={error} onError={setError} onStart={(test) => void start(test)} onHelp={() => setScreen("help")} tour={tour} onTour={setTour} />}
+      {updating && update.found && <UpdateDialog current={update.info?.version} next={update.found} onClose={() => setUpdating(false)} />}
+    </>
+  );
 };

@@ -16,7 +16,7 @@
 3. `apps/web/package.json` の `db:local` と `db:remote` にある D1 の ID を変える
 4. Cloudflare で送信用のドメインと、問い合わせ先のメールの受信を有効にする
 5. `BETTER_AUTH_SECRET`、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET` を登録する。手順は [docs/plan.md](docs/plan.md) の「本番環境」にあります
-6. デスクトップアプリは、`VITE_SERVER_URL` に自分のURLを入れ、`apps/desktop/src-tauri/tauri.conf.json` の `connect-src` のドメインも変えてビルドする
+6. デスクトップアプリは、`VITE_SERVER_URL` に自分のURLを入れ、`apps/desktop/src-tauri/tauri.conf.json` の `connect-src` のドメインも変えてビルドする。この方法でビルドしたアプリは、自動では更新されない。自動更新も使うなら、`tauri.release.conf.json` の公開鍵と更新先、`apps/web/site.config.ts` の `desktopUpdates` を自分のものに変える
 
 ## ライセンス
 

@@ -1,4 +1,4 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -41,6 +41,18 @@ export const startFlow = async (display: number | null, test: boolean) => { if (
 export const stopFlow = async () => { if (native) await invoke("stop_flow"); };
 export const hideControl = async () => { if (native) await invoke("hide_control"); };
 export const isTestFlow = async (): Promise<boolean> => (native ? invoke("is_test_flow") : params.has("test"));
+
+export type AppInfo = { version: string; /** 公式に配布した版だけが自動で更新できる */ updatable: boolean };
+export type NewVersion = { version: string; notes: string };
+export const appInfo = async (): Promise<AppInfo> => (native ? invoke("app_info") : { version: "0.1.0", updatable: true });
+export const checkUpdate = async (): Promise<NewVersion | null> =>
+  native ? invoke("check_update") : params.has("update") ? { version: "0.2.0", notes: "・コメントの大きさを細かく選べるようにしました\n・接続が切れたあとの戻りを速くしました" } : null;
+/** 終わるとアプリが起動し直すので、成功したときは戻ってこない */
+export const installUpdate = async (onProgress: (percent: number) => void) => {
+  if (native) return invoke<void>("install_update", { progress: new Channel(onProgress) });
+  for (let percent = 0; percent <= 100; percent += 5) { onProgress(percent); await new Promise((done) => setTimeout(done, 100)); }
+  throw "配布元を確かめられなかったため、更新を中止しました。今の版はそのまま使えます。";
+};
 
 export const send = async <K extends keyof Events>(name: K, payload: Events[K]) => { if (native) await emit(name, payload); };
 export const receive = <K extends keyof Events>(name: K, handler: (payload: Events[K]) => void): (() => void) => {

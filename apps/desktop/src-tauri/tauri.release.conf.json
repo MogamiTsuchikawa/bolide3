@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQwRkI1M0QyRDJBMUFFOUQKUldTZHJxSFMwbFA3UVBCNDFPK3VxODJIUHVKc2JvR2Q3UXMxOXdpb2N6L0g1c1VHaytZNG9jUi8K",
+      "requireSignedVersion": true,
+      "endpoints": [
+        "https://bolide3.mogami.dev/api/desktop/latest.json",
+        "https://github.com/MogamiTsuchikawa/bolide3/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}
