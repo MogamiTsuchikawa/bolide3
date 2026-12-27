@@ -53,8 +53,10 @@ let mac: Artifact | undefined, windows: Artifact | undefined;
 if (only !== "windows") {
   const target = "universal-apple-darwin";
   build(target, "app,dmg");
+  // 公証のない dmg に署名があると、dmg とアプリの両方で警告が出る。変換して dmg の署名だけを外し、アプリの1回で済ませる。
+  // 公証を受けるようになったら、変換せずにそのまま配る。
   // トップページは、更新用のファイル名から dmg の名前を作る (apps/web/src/downloads.ts)
-  collect(target, `dmg/bolide3_${version}_universal.dmg`, `bolide3_${version}_mac.dmg`);
+  execFileSync("hdiutil", ["convert", "-quiet", join(root, "src-tauri/target", target, `release/bundle/dmg/bolide3_${version}_universal.dmg`), "-format", "UDZO", "-o", join(out, `bolide3_${version}_mac.dmg`)], { stdio: "inherit" });
   mac = signed(target, "macos/bolide3.app.tar.gz", `bolide3_${version}_mac.app.tar.gz`);
 }
 if (only !== "mac") {

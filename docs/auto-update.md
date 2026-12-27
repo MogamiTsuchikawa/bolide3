@@ -91,6 +91,7 @@ cargo install --locked cargo-xwin   # Windows 版のビルドで Microsoft の S
 
 - Mac は、当面は会社の Apple Distribution 証明書で署名し、あとで個人のものに替える。替えるときは `APPLE_SIGNING_IDENTITY` を変えるだけでよい
 - Apple Distribution は App Store 用の証明書で、公証を受けられない。Web からダウンロードした人は、最初に開くときに「システム設定」→「プライバシーとセキュリティ」で許可する必要がある
+- dmg には署名しない。公証のない dmg に署名があると、dmg とアプリの両方で警告が出る (macOS 27 で確認)。公証を受けるようになったら、dmg にも署名を残す
 - 警告をなくすには Developer ID Application 証明書がいる。作れるのは、原則としてそのチームの Account Holder だけ
 - Windows は署名なしで出す。最初に SmartScreen の警告が出る
 - Azure Artifact Signing の個人向けは米国とカナダだけで、日本の個人は使えない
