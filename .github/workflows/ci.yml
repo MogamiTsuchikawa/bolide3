@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: 型チェック、テスト、ビルド
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run generate -w @bolide3/web
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build --workspaces --if-present
+
+  # Windows のランナーは使わず、Linux の上で Windows 向けにコンパイルできるかだけを確かめる
+  desktop:
+    name: デスクトップアプリ (Windows 向けの検査)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET: x86_64-pc-windows-gnu
+    defaults:
+      run:
+        working-directory: apps/desktop/src-tauri
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+      - run: rustup toolchain install stable --profile minimal --component clippy --target "$TARGET" && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/desktop/src-tauri
+      # Tauri は画面のファイルがあることを確かめるため、空のフォルダーを用意する
+      - run: mkdir -p ../dist
+      - run: cargo clippy --locked --target "$TARGET" -- -D warnings
