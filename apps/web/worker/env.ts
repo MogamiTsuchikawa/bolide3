@@ -10,6 +10,8 @@ export type AppEnv = {
   POST_LIMIT: RateLimit;
   APP_URL: string;
   MAIL_FROM: string;
+  /** 問い合わせを受け取る宛先。空なら受け取らない */
+  CONTACT_EMAIL: string;
   ACCESS_TEAM_DOMAIN: string;
   ACCESS_AUD: string;
   BETTER_AUTH_SECRET: string;

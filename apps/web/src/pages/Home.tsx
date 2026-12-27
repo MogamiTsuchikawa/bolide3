@@ -1,7 +1,7 @@
 import { cleanComment, commentLength, isEmojiOnly } from "@bolide3/shared";
-import { Check, DEFAULT_FLOW, FlowScreen, Monitor, Stamp, StampPalette, useDemo, Win, type FlowHandle } from "@bolide3/ui";
+import { Check, DEFAULT_FLOW, FlowScreen, Monitor, Stamp, StampPalette, useDemo, type FlowHandle } from "@bolide3/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLocation } from "wouter";
+import { Link } from "wouter";
 import { Footer } from "./Footer.tsx";
 import { JoinForm } from "./Join.tsx";
 
@@ -34,52 +34,65 @@ const Demo = () => {
   const { title, lines } = SLIDES[slide]!;
   return (
     <>
-      <Win icon title="ためしに流してみる" status={<><span>この画面だけの見本です</span><span>{slide + 1} / {SLIDES.length} 枚目</span></>}>
-        <div className="body stack">
-          <Monitor><FlowScreen ref={monitor} options={SMALL}><div className="slide"><b>{title}</b>{lines.map((l) => <div key={l}>{l}</div>)}</div></FlowScreen></Monitor>
+      <div className="demo stack">
+        <Monitor><FlowScreen ref={monitor} options={SMALL}><div className="slide"><b>{title}</b>{lines.map((l) => <div key={l}>{l}</div>)}</div></FlowScreen></Monitor>
+        <div className="panel stack">
+          <h2>ためしに流してみる</h2>
           <form className="row nowrap" onSubmit={send}>
-            <input className="in" aria-label="ためしに流すコメント" placeholder="コメントを入れて流す" value={text} onChange={(e) => { if (commentLength(e.target.value) <= MAX) setText(e.target.value); }} />
+            <input className="in" aria-label="ためしに流すコメント" placeholder="コメントを入力" value={text} onChange={(e) => { if (commentLength(e.target.value) <= MAX) setText(e.target.value); }} />
             <button type="submit" className="btn main fix" disabled={!comment}>流す</button>
           </form>
-          <StampPalette emoji={["👏", "😂", "🎉", "👍"]} onPick={(piece) => flow.current.push({ text: piece, big: true })} />
+          <StampPalette emoji={["👏", "😂", "👍"]} onPick={(piece) => flow.current.push({ text: piece, big: true })} />
           <div className="row"><Check checked={wide} onChange={choose}>このページ全体に流す</Check><button type="button" className="btn" style={{ marginLeft: "auto" }} onClick={() => setSlide((slide + 1) % SLIDES.length)}>次のスライド</button></div>
         </div>
-      </Win>
+      </div>
       <div className="page-flow" aria-hidden="true"><FlowScreen ref={page} options={WIDE} /></div>
     </>
   );
 };
 
+const STEPS = [
+  ["ルームを作る", "参加用の6文字のIDとQRコードができます。"],
+  ["発表するパソコンでつなぐ", "デスクトップアプリにIDを入れると、スライドの上にコメントが重なります。スライドの操作はそのままできます。"],
+  ["みんながスマホから送る", "文字のほかに、絵文字や動くスタンプも流せます。"],
+] as const;
+const FEATURES = [
+  ["NGワード", "流したくない言葉を登録しておくと、送る前に止めます。"],
+  ["文字数と間隔", "長さの上限と、続けて送れる間隔を決められます。"],
+  ["履歴", "コメントを7日間見返し、CSVで保存できます。"],
+  ["受付の停止", "受付をいつでも止め、IDを作り直せます。"],
+] as const;
+
 export default function Home() {
-  const [, go] = useLocation();
   useEffect(() => { document.title = "bolide3 - 発表の画面にコメントを流す"; }, []);
   return (
-    <>
-      <main className="lp">
-        <div className="col">
-          <Win icon title="bolide3"><div className="body stack">
-            <h1 className="hero"><Stamp name="meteor" size={64} /><span>発表の画面に、<br />みんなのコメントを流そう</span></h1>
-            <p>bolide3 は、授業や発表会、イベントの画面にコメントを流すサービスです。参加する人は、アプリもログインもいりません。</p>
-          </div></Win>
-          <Win title="参加する"><div className="body stack"><p>会場の画面に出ている6文字のIDを入れてください。</p><JoinForm /></div></Win>
-          <Win title="ルームを作る"><div className="body stack"><p>発表する人は、ログインしてルームを作ります。無料で使えます。</p><button type="button" className="btn big" onClick={() => go("/rooms")}>ルームを作る</button></div></Win>
-          <Win title="発表する人ができること"><ul className="body points">
-            <li>流したくない言葉をNGワードに登録する</li>
-            <li>文字数や、続けて送れる間隔を決める</li>
-            <li>コメントを7日間見返し、CSVで保存する</li>
-            <li>受付をいつでも止め、IDを作り直す</li>
-          </ul></Win>
-        </div>
-        <div className="col">
+    <div className="site">
+      <header className="site-head"><div className="hold">
+        <Link href="/" className="brand"><Stamp name="meteor" size={28} />bolide3</Link>
+        <nav><a href="#how">使いかた</a><Link href="/login" className="btn">ログイン</Link></nav>
+      </div></header>
+      <main>
+        <section className="hero"><div className="hold">
+          <div className="lead"><h1>発表の画面に、<br />みんなのコメントを<wbr />流そう</h1>
+            <p>授業や発表会、イベントの画面にコメントを流すサービスです。参加する人は、アプリもログインもいりません。</p></div>
+          <div className="panel stack join"><h2>ルームに参加する</h2><p>会場の画面に出ている6文字のIDを入れてください。</p><JoinForm /></div>
           <Demo />
-          <Win title="使いかた"><ol className="body steps">
-            <li><b>ルームを作る</b>参加用の6文字のIDとQRコードができます。</li>
-            <li><b>発表するパソコンでつなぐ</b>デスクトップアプリにIDを入れると、スライドの上にコメントが重なります。スライドの操作はそのままできます。</li>
-            <li><b>みんながスマホから送る</b>文字のほかに、絵文字や動くスタンプも流せます。</li>
-          </ol><div className="body"><p className="notice">デスクトップアプリ (Mac / Windows) は公開の準備中です。</p></div></Win>
-        </div>
+        </div></section>
+        <section className="band" id="how"><div className="hold">
+          <h2>使いかた</h2>
+          <ol className="cards three">{STEPS.map(([name, text], i) => <li key={name}><i aria-hidden="true">{i + 1}</i><h3>{name}</h3><p>{text}</p></li>)}</ol>
+          <p className="notice">デスクトップアプリ (Mac / Windows) は公開の準備中です。</p>
+        </div></section>
+        <section className="band white"><div className="hold">
+          <h2>発表する人ができること</h2>
+          <ul className="cards four">{FEATURES.map(([name, text]) => <li key={name}><h3>{name}</h3><p>{text}</p></li>)}</ul>
+        </div></section>
+        <section className="start"><div className="hold">
+          <h2>ルームを作って始めよう</h2><p>ログインすると、すぐにルームを作れます。無料で使えます。</p>
+          <Link href="/rooms" className="btn main big">ルームを作る</Link>
+        </div></section>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

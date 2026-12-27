@@ -11,7 +11,7 @@
 
 自分の Cloudflare アカウントで動かせます。有料プランと、Cloudflare で管理しているドメインが必要です。公式のサービスとは別のものになるため、利用者からの問い合わせは、運営する人が受けてください。
 
-1. `apps/web/site.config.ts` の値を、自分のドメイン、メールアドレス、規約のURLに変える。`contact`、`terms`、`privacy` は `null` にすると画面に出ません。`apps/web/src/pages/Legal.tsx` の規約は公式のサービス専用で、ほかのドメインでは表示されません
+1. `apps/web/site.config.ts` の値を、自分のドメイン、メールアドレス、規約のURLに変える。`contact`、`terms`、`privacy` は `null` にすると画面に出ません。`analytics` は Google アナリティクス 4 の測定IDで、`null` にすると計測しません。`apps/web/src/pages/Legal.tsx` の規約は公式のサービス専用で、ほかのドメインでは表示されません
 2. `apps/web/cloudflare.config.ts` の `accountId`、D1 の `id`、`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` を自分のものに変える。`ACCESS_AUD` を空にすると、管理画面には誰も入れません
 3. `apps/web/package.json` の `db:local` と `db:remote` にある D1 の ID を変える
 4. Cloudflare で送信用のドメインと、問い合わせ先のメールの受信を有効にする

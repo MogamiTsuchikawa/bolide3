@@ -1,6 +1,6 @@
 import PostalMime from "postal-mime";
-import { site } from "../site.config.ts";
 import type { Db } from "./db.ts";
+import type { AppEnv } from "./env.ts";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_TEXT = 50_000;
@@ -15,8 +15,8 @@ export const htmlToText = (html: string): string =>
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 
 /** 問い合わせ先に届いたメールを保存する。失敗したら例外のまま返し、送った側に届かなかったことが伝わるようにする */
-export const receiveMail = async (message: ForwardableEmailMessage, db: Db) => {
-  if (message.to.toLowerCase() !== site.contact?.toLowerCase()) return message.setReject("Unknown address");
+export const receiveMail = async (message: ForwardableEmailMessage, env: Pick<AppEnv, "CONTACT_EMAIL">, db: Db) => {
+  if (message.to.toLowerCase() !== env.CONTACT_EMAIL.toLowerCase()) return message.setReject("Unknown address");
   if (message.rawSize > MAX_BYTES) return message.setReject("Message too large (10 MB max)");
   const mail = await PostalMime.parse(message.raw);
   const text = (mail.text?.trim() || htmlToText(mail.html ?? "")).slice(0, MAX_TEXT);

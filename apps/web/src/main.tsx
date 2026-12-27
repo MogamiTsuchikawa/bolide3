@@ -6,6 +6,7 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { Route, Switch } from "wouter";
 import { legal } from "../site.config.ts";
+import { useAnalytics } from "./analytics.ts";
 import { NotFound } from "./pages/Join.tsx";
 import { Post } from "./pages/Post.tsx";
 
@@ -19,9 +20,12 @@ const Rooms = lazy(() => import("./pages/Rooms.tsx"));
 const RoomSettings = lazy(() => import("./pages/RoomSettings.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 
+const Analytics = () => { useAnalytics(); return null; };
+
 installStamps();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <Analytics />
     <Suspense>
       <Switch>
         <Route path="/"><Home /></Route>
