@@ -6,13 +6,13 @@ import type { AppEnv } from "../worker/env.ts";
 export const ORIGIN = "http://localhost";
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-export const startServer = async () => {
+export const startServer = async (vars: Record<string, string> = {}) => {
   mkdirSync(`${root}/dist/client`, { recursive: true });
   const server = createTestHarness({
     root,
     workers: [{
       configPath: "./test/wrangler.jsonc",
-      vars: { APP_URL: ORIGIN },
+      vars: { APP_URL: ORIGIN, ...vars },
       secrets: { BETTER_AUTH_SECRET: "test-only-secret-test-only-secret", DEV_ADMIN_EMAIL: "admin@example.com", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" },
     }],
   });

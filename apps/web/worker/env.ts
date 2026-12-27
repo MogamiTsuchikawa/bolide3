@@ -12,6 +12,8 @@ export type AppEnv = {
   MAIL_FROM: string;
   /** 問い合わせを受け取る宛先。空なら受け取らない */
   CONTACT_EMAIL: string;
+  /** デスクトップアプリの更新情報の置き場所。空なら配らない */
+  DESKTOP_UPDATES: string;
   ACCESS_TEAM_DOMAIN: string;
   ACCESS_AUD: string;
   BETTER_AUTH_SECRET: string;

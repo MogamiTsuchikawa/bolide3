@@ -10,3 +10,4 @@ apps/web/worker-configuration.d.ts
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
 .cloudflare/
+apps/desktop/release/
