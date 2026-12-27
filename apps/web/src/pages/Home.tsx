@@ -2,6 +2,9 @@ import { cleanComment, commentLength, isEmojiOnly } from "@bolide3/shared";
 import { Check, DEFAULT_FLOW, FlowScreen, Monitor, Stamp, StampPalette, useDemo, type FlowHandle } from "@bolide3/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "wouter";
+import { site } from "../../site.config.ts";
+import { loadDownloads } from "../downloads.ts";
+import { Download, type DownloadState } from "./Download.tsx";
 import { Footer } from "./Footer.tsx";
 import { JoinForm } from "./Join.tsx";
 
@@ -64,12 +67,15 @@ const FEATURES = [
 ] as const;
 
 export default function Home() {
+  const [downloads, setDownloads] = useState<DownloadState>();
+  // アプリを配布しない運営者のサイトでは、何も表示しない
+  useEffect(() => { if (site.desktopUpdates) loadDownloads().then(setDownloads, () => setDownloads("failed")); }, []);
   useEffect(() => { document.title = "bolide3 - 発表の画面にコメントを流す"; }, []);
   return (
     <div className="site">
       <header className="site-head"><div className="hold">
         <Link href="/" className="brand"><Stamp name="meteor" size={28} />bolide3</Link>
-        <nav><a href="#how">使いかた</a><Link href="/login" className="btn">ログイン</Link></nav>
+        <nav><a href="#how">使いかた</a>{downloads && downloads !== "failed" && <a href="#download">ダウンロード</a>}<Link href="/login" className="btn">ログイン</Link></nav>
       </div></header>
       <main>
         <section className="hero"><div className="hold">
@@ -81,7 +87,7 @@ export default function Home() {
         <section className="band" id="how"><div className="hold">
           <h2>使いかた</h2>
           <ol className="cards three">{STEPS.map(([name, text], i) => <li key={name}><i aria-hidden="true">{i + 1}</i><h3>{name}</h3><p>{text}</p></li>)}</ol>
-          <p className="notice">デスクトップアプリ (Mac / Windows) は公開の準備中です。</p>
+          <Download state={downloads} />
         </div></section>
         <section className="band white"><div className="hold">
           <h2>発表する人ができること</h2>
