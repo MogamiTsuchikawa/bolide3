@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "overlay",
+  "description": "コメントを流す透明な画面。読み取りとイベントだけを許可する",
+  "windows": ["overlay"],
+  "permissions": ["core:event:default", "store:allow-load", "store:allow-get"]
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+*.log
+.DS_Store
+apps/web/worker/generated/
+apps/web/worker-configuration.d.ts
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+.cloudflare/

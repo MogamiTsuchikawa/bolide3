@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bolide3 Desktop画面モック</title>
+<link rel="stylesheet" href="win98.css">
+<style>
+.wiz{max-width:680px}.wiz .in2{display:grid;grid-template-columns:190px minmax(0,1fr)}
+.art{background:#000040;min-height:360px;position:relative;overflow:hidden;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
+.art canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;image-rendering:pixelated}
+.step{padding:18px;min-height:360px}
+.step h3{font-size:24px;line-height:1.3;margin-bottom:12px}
+.foot2{border-top:1px solid var(--lo);box-shadow:inset 0 1px var(--hi);padding:12px 14px}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.share div{text-align:center}.share svg{width:100%;height:auto;display:block;margin-bottom:6px;image-rendering:pixelated}
+.appw{max-width:800px}.app{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}
+.sheet{min-height:330px}
+.swatch{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:340px}
+.swatch button{aspect-ratio:1;border:0;padding:0;cursor:pointer;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
+.swatch button[aria-pressed=true]{outline:2px solid #000;outline-offset:-1px;box-shadow:inset 0 0 0 2px #fff}
+.disp{display:flex;gap:10px;align-items:flex-end}
+.disp button{background:var(--teal);color:#fff!important;border:3px solid var(--face);box-shadow:0 0 0 1px #000;font-size:34px!important;cursor:pointer;width:130px;height:84px}
+.disp button+button{width:100px;height:66px}
+.disp button[aria-pressed=true]{background:var(--navy);outline:2px dotted #fff;outline-offset:-8px}
+.tip{position:absolute;z-index:15;background:#ffffe1;border:1px solid #000;padding:12px;width:270px;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.lit{outline:3px solid #ffe000!important;outline-offset:3px;position:relative;z-index:3}
+.live{aspect-ratio:16/9;width:100%;box-shadow:0 0 0 2px #000}
+.slide{position:absolute;inset:0;background:#fff;padding:6% 7%;font-size:clamp(14px,2.2vw,22px);color:#222}
+.slide b{font-size:1.7em;font-weight:400;display:block;border-bottom:4px solid #008080;margin-bottom:.5em}
+.qr{position:absolute;right:12px;bottom:12px;background:#fff;color:#000;padding:8px;display:flex;gap:10px;align-items:center;box-shadow:0 0 0 2px #000;z-index:2}
+.qr canvas{width:72px;height:72px;image-rendering:pixelated}.qr .idtext{font-size:26px;line-height:1}
+.ctl{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+.help{display:grid;grid-template-columns:220px minmax(0,1fr);gap:6px}
+.toc{list-style:none;margin:0;padding:6px}.toc button{background:none;border:0;text-align:left;width:100%;padding:5px 8px;cursor:pointer;min-height:32px}
+.toc button[aria-current=true]{background:var(--navy);color:#fff}
+.art2{padding:16px 18px;min-height:330px}.art2 h3{font-size:22px;margin-bottom:10px}.art2 ol{margin:0;padding-left:1.6em}.art2 li{margin-bottom:6px}
+@media (max-width:620px){.wiz .in2,.app,.ctl,.help{grid-template-columns:minmax(0,1fr)}.art{min-height:110px}.step{min-height:0}.tip{position:static;width:auto;margin:12px auto 0}.qr canvas{width:48px;height:48px}}
+</style></head><body>
+<div class="bar"><button data-go="wizard">はじめての起動</button><button data-go="main">メイン画面</button><button data-go="live">流しているとき</button><button data-go="help">ヘルプ</button></div>
+<div class="stage" id="stage">
+
+<section data-screen="wizard"><div class="win wiz"><div class="title"><span data-stamp="meteor" data-size="18"></span><h2>bolide3 をはじめる</h2></div>
+<div class="in2"><div class="art"><canvas id="sky" width="48" height="90"></canvas></div><div class="step">
+<div data-step><h3>コメントを画面に流そう</h3><p>bolide3 は、参加者が送ったコメントを、発表中の画面の上に流すアプリです。</p><p>これから3つの準備をします。1分ほどで終わります。</p><ol style="margin:0;padding-left:1.6em"><li>ルームにつなぐ</li><li>ためしに流す</li><li>画面共有のしかたを知る</li></ol></div>
+<div data-step hidden><h3>ルームにつなぐ</h3><p>Webのルーム一覧に出ている6文字のIDを入れてください。</p><div id="wcode"></div><p id="wmsg" role="status" style="margin-top:10px"></p><button class="btn" id="wsample">見本のIDを入れる</button></div>
+<div data-step hidden><h3>ためしに流す</h3><div class="monitor"><div class="case"><div class="screen" id="wprev"></div></div><div class="foot"></div><div class="base"></div></div><div class="row" style="justify-content:center;margin:12px 0"><button class="btn" id="wtest">ためしに流す</button></div><p id="wres" role="status">ボタンを押すと、画面に見本のコメントが流れます。</p></div>
+<div data-step hidden><h3>「画面全体」を共有する</h3><p>ZoomやMeetでは、ウィンドウではなく画面全体を選んでください。ウィンドウだけを共有すると、コメントは相手に見えません。</p><div class="share">
+<div><svg viewBox="0 0 80 52"><path d="M1 1h78v50H1z" fill="#008080" stroke="#00a000" stroke-width="2"/><path d="M12 12h56v32H12z" fill="#fff" stroke="#000"/><path d="M18 18h26v4H18zM40 28h34v4H40zM8 36h24v4H8z" fill="#e01010"/></svg><span>○ 画面全体</span></div>
+<div><svg viewBox="0 0 80 52"><path d="M1 1h78v50H1z" fill="#808080" stroke="#808080" stroke-width="2"/><path d="M12 12h56v32H12z" fill="#fff" stroke="#a00000" stroke-width="2"/><path d="M18 20h30v3H18zM18 28h40v3H18z" fill="#c0c0c0"/></svg><span>× ウィンドウだけ</span></div></div></div>
+<div data-step hidden><h3>準備ができました</h3><div class="msg" style="margin-bottom:12px"><span data-stamp="cracker"></span><p>「完了」を押すとメイン画面が開きます。</p></div><label class="ck"><input type="checkbox" checked id="wtour"><span>メイン画面の使いかたを見る</span></label><p style="margin-top:12px">この案内は、あとからヘルプでもう一度見られます。</p></div>
+</div></div><div class="foot2 row"><button class="btn" id="wskip">スキップ</button><span id="wno" style="flex:1;text-align:center"></span><button class="btn" id="wback">戻る</button><button class="btn main" id="wnext">次へ</button></div></div></section>
+
+<section data-screen="main"><div class="win appw"><div class="title"><span data-stamp="meteor" data-size="18"></span><h2>bolide3</h2><i class="m" aria-hidden="true"></i><i class="x" aria-hidden="true"></i></div>
+<div class="body app"><div class="stack"><div class="monitor" id="t-prev"><div class="case"><div class="screen" id="prev"></div></div><div class="foot"></div><div class="base"></div></div>
+<button class="btn big" id="test">ためしに流す</button><button class="btn main big" id="t-start" data-go="live">スタート</button><div class="row"><button class="btn" id="tour">使いかた</button><button class="btn" data-go="help">ヘルプ</button></div></div>
+<div data-tabs id="t-tabs"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="r" aria-selected="true">ルーム</button><button class="tab" role="tab" data-tab="m" aria-selected="false">動き</button><button class="tab" role="tab" data-tab="c" aria-selected="false">文字と色</button><button class="tab" role="tab" data-tab="e" aria-selected="false">絵文字</button><button class="tab" role="tab" data-tab="d" aria-selected="false">画面</button></div><div class="sheet">
+<div data-pane="r" class="stack"><div id="t-code"><div style="margin-bottom:6px">ルームID</div><div id="mcode"></div><p id="mmsg" role="status" style="margin-top:10px"></p></div><fieldset><legend>最近のルーム</legend><div class="row" id="recent"></div></fieldset><label class="ck"><input type="checkbox" checked id="showqr"><span>参加用のIDとQRコードを画面のすみに出す</span></label></div>
+<div data-pane="m" class="stack" hidden><label class="f"><span>速さ</span><input type="range" min="3" max="15" value="9" id="sp"><span class="ends"><span>おそい</span><span id="spv"></span><span>はやい</span></span></label><label class="f"><span>行の数</span><input type="range" min="2" max="10" value="5" id="ln"><span class="ends"><span>2</span><span id="lnv"></span><span>10</span></span></label><fieldset><legend>流す場所</legend><div class="stack"><label class="ck"><input type="radio" name="ar" value="1" checked><span>画面全体</span></label><label class="ck"><input type="radio" name="ar" value="0.5"><span>上半分</span></label><label class="ck"><input type="radio" name="ar" value="0.25"><span>上のほうだけ</span></label></div></fieldset></div>
+<div data-pane="c" class="stack" hidden><label class="f"><span>文字の大きさ</span><input type="range" min="12" max="48" value="24" id="fs"><span class="ends"><span>小さい</span><span>大きい</span></span></label><div><p>使う色 (選んだ色からランダムに決まります)</p><div class="swatch" id="sw"></div></div><label class="ck"><input type="checkbox" checked id="edge"><span>文字を黒くふちどる</span></label></div>
+<div data-pane="e" class="stack" hidden><label class="ck"><input type="checkbox" checked id="mo"><span>スタンプを動かす</span></label><label class="ck"><input type="checkbox" checked id="cf"><span>クラッカーで紙吹雪を出す</span></label><p>押すと左の画面に流れます。</p><div class="pal" id="epal"></div></div>
+<div data-pane="d" class="stack" hidden><p>コメントを流すディスプレイ</p><div class="disp" id="disp"><button aria-pressed="true" aria-label="ディスプレイ1">1</button><button aria-pressed="false" aria-label="ディスプレイ2">2</button></div><p id="dmsg">ディスプレイ 1 (メイン)</p></div></div></div></div>
+<div class="status"><span id="mst"></span><span>設定は自動で保存されます</span></div></div>
+<div class="tip" id="tip" role="dialog" aria-label="使いかた" hidden><p id="tipt"></p><div class="row end"><button class="btn" id="tipx">閉じる</button><button class="btn main" id="tipn">次へ</button></div></div></section>
+
+<section data-screen="live"><div class="screen live" id="live"><div class="slide"><b>第12回 リアルタイム通信</b>・HTTPは、聞かれたら答える<br>・WebSocketは、つないだまま話せる<br>・今日は小さなチャットを作る</div><div class="qr" id="qrb"><canvas id="qr" width="21" height="21"></canvas><div>コメントはこちら<br><span data-id="A3K7mN"></span></div></div></div>
+<div class="ctl"><div class="win"><div class="title"><span data-stamp="meteor" data-size="18"></span><h2>bolide3 配信中</h2></div><div class="body stack"><div><i class="lamp" id="lp"></i><span id="lst">つながっています</span></div><div class="row"><button class="btn" id="pause" aria-pressed="false">一時停止</button><button class="btn main" data-go="main">終了</button></div></div><div class="status"><span>コメント <span id="lc">0</span> 件</span></div></div>
+<div class="win"><div class="title"><h2>参加者になってみる</h2></div><div class="body stack"><div class="row" style="flex-wrap:nowrap"><input class="in" id="li" aria-label="コメント" placeholder="コメント"><button class="btn main" id="ls" style="flex:none">流す</button></div><div class="pal" id="lpal"></div></div></div></div></section>
+
+<section data-screen="help"><div class="win appw"><div class="title"><h2>bolide3 ヘルプ</h2><i class="x" aria-hidden="true"></i></div><div class="body help"><ul class="in toc" id="toc"></ul><div class="in art2" id="art2"></div></div></div></section>
+</div>
+<script src="common.js"></script>
+<script>
+const DEMO = ["なるほど", ":laugh::laugh:", "もう一回お願いします", "👏👏👏", ":clap:", "わかりやすい :star:", "質問です:hatena:", ":kusa::kusa:"];
+const prev = new Flow($("#prev"), { size: 24, sec: 4, lanes: 5 }), wprev = new Flow($("#wprev"), { size: 24, sec: 4, lanes: 4 }), live = new Flow($("#live"), { size: 38, sec: 8, lanes: 7 });
+prev.demo(DEMO, 1500);
+
+// 夜空と火球
+{ const x = $("#sky").getContext("2d"); x.fillStyle = "#000040"; x.fillRect(0, 0, 48, 90); for (let i = 0; i < 46; i++) { x.fillStyle = ["#fff","#8080ff","#c0c0c0"][i % 3]; x.fillRect((i * 37) % 48, (i * 53) % 90, 1, 1); } x.fillStyle = "#008080"; for (let i = 0; i < 48; i++) x.fillRect(i, 82 - Math.round(Math.sin(i / 7) * 3 + Math.sin(i / 3)), 1, 20);
+  const g = blank && ((S) => { const o = []; for (let y = 0; y < S; y++) for (let X = 0; X < S; X++) { const px = X - 11, py = y - 28, u = (px - py) / Math.SQRT2, d = Math.abs(px + py) / Math.SQRT2, r = Math.hypot(px, py), t = u / 38, w = 9 * (1 - t); const c = r < 4 ? "#fff" : r < 6.5 ? "#ffe000" : r < 9 ? "#ff8000" : u > 0 && t < 1 && d < w ? (d < w * .3 && t < .6 ? "#ffe000" : d < w * .65 ? "#ff8000" : "#e01010") : 0; if (c) o.push([X, y, c]); } return o; })(40); g.forEach(([a, b, c]) => { x.fillStyle = c; x.fillRect(a + 4, b + 20, 1, 1); }); }
+// QRの見本 (読み取りはできない)
+{ const x = $("#qr").getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 21, 21); x.fillStyle = "#000"; for (let i = 0; i < 441; i++) if ((i * 7919 + (i >> 3) * 31) % 11 < 5) x.fillRect(i % 21, i / 21 | 0, 1, 1); [[0,0],[14,0],[0,14]].forEach(([a, b]) => { x.fillStyle = "#fff"; x.fillRect(a ? a - 1 : 0, b ? b - 1 : 0, 8, 8); x.fillStyle = "#000"; x.fillRect(a, b, 7, 7); x.fillStyle = "#fff"; x.fillRect(a + 1, b + 1, 5, 5); x.fillStyle = "#000"; x.fillRect(a + 2, b + 2, 3, 3); }); }
+
+let tourAt = -1;
+const show = screens(k => { if (k !== "main") endTour(); });
+
+// 初回ウィザード
+let step = 0, wid = ""; const steps = $$("[data-step]");
+const wc = codeInput($("#wcode"), { onChange(v, bad) { wid = v; $("#wmsg").innerHTML = bad ? "0 と O のような、まぎらわしい文字はIDに使われていません。" : v.length === 6 ? '<i class="lamp"></i>「情報工学 第12回」につながりました' : "大文字と小文字は区別します。"; typeof wnav === "function" && wnav(); } });
+function wnav() { steps.forEach((s, i) => s.hidden = i !== step); $("#wno").textContent = `${step + 1} / ${steps.length}`; $("#wback").disabled = !step; $("#wnext").textContent = step === steps.length - 1 ? "完了" : "次へ"; $("#wnext").disabled = step === 1 && wid.length < 6; }
+wnav();
+$("#wsample").onclick = () => wc.set("A3K7mN"); $("#wback").onclick = () => { step--; wnav(); }; $("#wskip").onclick = () => show("main");
+$("#wnext").onclick = () => { if (step === steps.length - 1) { if (wid.length === 6) mc.set(wid); const t = $("#wtour").checked; step = 0; wnav(); show("main"); if (t) tour(0); } else { step++; wnav(); } };
+$("#wtest").onclick = () => { ["こんにちは", ":cracker:", "見えていますか :star:"].forEach((t, i) => setTimeout(() => wprev.push(t), i * 600)); $("#wres").textContent = "流れているのが見えたら、次へ進んでください。"; };
+
+// メイン画面
+const mc = codeInput($("#mcode"), { value: "A3K7mN", onChange(v, bad) { const ok = v.length === 6; $("#mmsg").innerHTML = bad ? `「${bad}」はIDに使われない文字です。` : ok ? '<i class="lamp"></i>「情報工学 第12回」につながりました' : "6文字を入れてください。"; $("#mst").innerHTML = ok ? '<i class="lamp"></i>接続中' : '<i class="lamp off"></i>未接続'; $("#t-start").disabled = !ok; } });
+["A3K7mN","Fd7QeX","hR4TyW"].forEach(id => { const b = document.createElement("button"); b.className = "btn"; b.innerHTML = idHTML(id); b.onclick = () => mc.set(id); $("#recent").append(b); });
+$("#test").onclick = () => ["ためし :meteor:", "文字の大きさはどうですか", ":cracker:"].forEach((t, i) => setTimeout(() => prev.push(t), i * 400));
+$("#showqr").onchange = e => $("#qrb").hidden = !e.target.checked;
+const sync = () => { const sec = 18 - $("#sp").value; $("#spv").textContent = `${sec} 秒で横切る`; $("#lnv").textContent = `${$("#ln").value} 行`; const o = { lanes: +$("#ln").value, area: +$("[name=ar]:checked").value, edge: $("#edge").checked, motion: $("#mo").checked, confetti: $("#cf").checked, colors: $$("#sw [aria-pressed=true]").map(b => b.dataset.c) }; Object.assign(prev.o, o, { size: +$("#fs").value, sec: sec * .45 }); Object.assign(live.o, o, { size: $("#fs").value * 1.6, sec: sec * .9 }); };
+["#ffffff","#ffff00","#00ffff","#ff80c0","#80ff80","#ff0000","#0000ff","#008000","#ff8000","#c0c0c0"].forEach((c, i) => { const b = document.createElement("button"); b.style.background = c; b.dataset.c = c; b.setAttribute("aria-label", "色 " + c); b.setAttribute("aria-pressed", i < 5); b.onclick = () => { const on = b.getAttribute("aria-pressed") === "true"; if (on && $$("#sw [aria-pressed=true]").length === 1) return; b.setAttribute("aria-pressed", !on); sync(); }; $("#sw").append(b); });
+["sp","ln","fs","edge","mo","cf"].forEach(i => $("#" + i).addEventListener("input", sync)); $$("[name=ar]").forEach(r => r.onchange = sync); sync();
+const palette = (el, fn, extra = "") => { Object.keys(STAMPS).map(k => [stamp(k), `:${k}:`]).concat(extra.split(" ").filter(Boolean).map(e => [e, e])).forEach(([n, t]) => { const b = document.createElement("button"); b.className = "btn"; b.append(n); b.onclick = () => fn(t); el.append(b); }); };
+palette($("#epal"), t => prev.push(t), "👏 😂 🎉 👍 🔥");
+$("#disp").onclick = e => { const b = e.target.closest("button"); if (!b) return; $$("#disp button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#dmsg").textContent = b.textContent === "1" ? "ディスプレイ 1 (メイン)" : "ディスプレイ 2 (プロジェクターなど)"; };
+
+// 使いかたツアー
+const TOUR = [["#t-code", "ここにルームIDを入れます。緑のランプがついたら、つながっています。"], ["#t-prev", "設定を変えると、この画面ですぐに確かめられます。"], ["#t-tabs .tabs", "速さ、色、絵文字、流す画面はここで切り替えます。"], ["#t-start", "スタートを押すと、発表の画面にコメントが流れはじめます。"]];
+function endTour() { tourAt = -1; $$(".lit").forEach(e => e.classList.remove("lit")); $("#tip").hidden = true; }
+function tour(i) { endTour(); if (i >= TOUR.length) return; tourAt = i; $("#t-tabs .tab").click(); const el = $(TOUR[i][0]), tip = $("#tip"), S = $("#stage").getBoundingClientRect(), r = el.getBoundingClientRect(); el.classList.add("lit"); $("#tipt").textContent = `${i + 1}/${TOUR.length}  ${TOUR[i][1]}`; $("#tipn").textContent = i === TOUR.length - 1 ? "おわり" : "次へ"; tip.hidden = false;
+  if (innerWidth > 620) { const left = r.right - S.left + 14, fits = left + 270 < S.width - 8; tip.style.left = (fits ? left : Math.min(r.left - S.left + 40, S.width - 284)) + "px"; tip.style.top = (fits ? Math.min(r.top - S.top, S.height - tip.offsetHeight - 10) : r.bottom - S.top + 14) + "px"; } $("#tipn").focus({ preventScroll: true }); }
+$("#tour").onclick = () => tour(0); $("#tipn").onclick = () => tour(tourAt + 1); $("#tipx").onclick = endTour;
+
+// 配信中
+let n = 0; const lp = live.push.bind(live); live.push = t => { if (live.off) return; lp(t); $("#lc").textContent = ++n; };
+{ let i = 0; if (!CALM) setInterval(() => { if (!document.hidden && $("#live").clientWidth) live.push(DEMO[i++ % DEMO.length]); }, 1400); }
+$("#pause").onclick = e => { live.off = !live.off; e.target.setAttribute("aria-pressed", !!live.off); $("#lp").className = "lamp" + (live.off ? " wait" : ""); $("#lst").textContent = live.off ? "止めています" : "つながっています"; };
+const ls = () => { const v = $("#li").value.trim(); if (v) live.push(v); $("#li").value = ""; }; $("#ls").onclick = ls; $("#li").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) ls(); };
+palette($("#lpal"), t => live.push(t), "👏 🎉 👍");
+
+// ヘルプ
+const HELP = [["はじめかた", "<ol><li>Webでルームを作り、6文字のIDを確かめる</li><li>メイン画面の「ルーム」にIDを入れる</li><li>「ためしに流す」で見えかたを確かめる</li><li>「スタート」を押す</li></ol>", ["はじめての案内をもう一度見る", () => show("wizard")]],
+ ["参加者の集めかた", "<p>参加用のIDとQRコードを画面のすみに出せます。参加者はスマートフォンで読み取るだけで、ログインはいりません。</p>"],
+ ["Zoomで共有する", "<p>共有するものを選ぶ画面で「画面全体」を選んでください。ウィンドウだけを選ぶと、コメントは相手に見えません。</p>"],
+ ["コメントが流れない", "<ol><li>緑のランプがついているか見る</li><li>Webのルーム設定で「コメントを受け付ける」を確かめる</li><li>「画面」タブで、流すディスプレイを確かめる</li></ol>"],
+ ["接続が切れたら", "<p>自動でつなぎ直します。黄色いランプのあいだは、そのまま待ってください。</p>"],
+ ["絵文字とスタンプ", "<p>スタンプはコメントの中に混ぜて使えます。クラッカーが送られると、画面の両わきから紙吹雪が飛びます。</p>"]];
+HELP.forEach(([t, h, a], i) => { const li = document.createElement("li"), b = document.createElement("button"); b.textContent = t; b.onclick = () => { $$("#toc button").forEach(x => x.setAttribute("aria-current", x === b)); $("#art2").innerHTML = `<h3>${t}</h3>${h}`; if (a) { const g = document.createElement("button"); g.className = "btn"; g.style.marginTop = "10px"; g.textContent = a[0]; g.onclick = a[1]; $("#art2").append(g); } }; li.append(b); $("#toc").append(li); if (!i) b.click(); });
+</script></body></html>

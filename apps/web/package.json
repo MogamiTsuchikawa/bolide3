@@ -1,0 +1,39 @@
+{
+  "name": "@bolide3/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p . && tsc -p worker",
+    "test": "vitest run",
+    "generate": "prisma generate && cf workers types --output worker-configuration.d.ts",
+    "db:local": "cf d1 migrations apply 4e6afe4d-ec17-4aac-9a1b-797d8896d758 --local",
+    "db:remote": "cf d1 migrations apply 4e6afe4d-ec17-4aac-9a1b-797d8896d758",
+    "deploy": "vite build && cf deploy --prebuilt"
+  },
+  "dependencies": {
+    "@bolide3/shared": "*",
+    "@bolide3/ui": "*",
+    "@prisma/adapter-d1": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "1.7",
+    "hono": "^5.0.6",
+    "jose": "^6.3.1",
+    "postal-mime": "^4.3.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "wouter": "^3.13.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@types/qrcode": "^1.5.6",
+    "cf": "^1.4.0",
+    "prisma": "^7.10.1",
+    "wrangler": "^4.177.0"
+  }
+}

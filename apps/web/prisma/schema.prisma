@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../worker/generated/prisma"
+  runtime  = "cloudflare"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  /// 同時に受付できるルームの数。システム管理者がアカウントごとに変える
+  maxOpenRooms  Int       @default(1)
+  suspendedAt   DateTime?
+  sessions      Session[]
+  accounts      Account[]
+  rooms         Room[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Room {
+  /// 変わらない内部ID。Durable Object の名前に使う
+  id             String    @id @default(uuid())
+  /// 参加用の6文字ID。受付が自動で止まると解放され null になる
+  code           String?   @unique
+  name           String
+  ownerId        String
+  owner          User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  open           Boolean   @default(false)
+  /// RoomSettings の JSON。1行の更新で済むよう分けずに持つ
+  settings       String    @default("{}")
+  /// 最後の投稿か受付開始の時刻。投稿のたびではなく1時間に1回だけ更新する
+  lastActivityAt DateTime  @default(now())
+  /// システム管理者が止めた時刻。作成者は再開できない
+  suspendedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([ownerId, open])
+  @@index([lastActivityAt])
+}
+
+model GlobalNgWord {
+  id        String   @id @default(uuid())
+  word      String   @unique
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actor     String
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// contact@ に届いた問い合わせ。HTML と添付ファイルの中身は保存しない
+model ContactMail {
+  id          String    @id @default(uuid())
+  fromAddress String
+  fromName    String
+  subject     String
+  text        String
+  /// 添付ファイルの名前の JSON 配列
+  attachments String    @default("[]")
+  receivedAt  DateTime  @default(now())
+  readAt      DateTime?
+
+  @@index([receivedAt])
+}
