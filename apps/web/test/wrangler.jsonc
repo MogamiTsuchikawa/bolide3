@@ -19,6 +19,7 @@
   "vars": {
     "APP_URL": "https://bolide3.mogami.dev",
     "MAIL_FROM": "noreply@bolide3.mogami.dev",
+    "CONTACT_EMAIL": "contact@bolide3.mogami.dev",
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": ""
   },

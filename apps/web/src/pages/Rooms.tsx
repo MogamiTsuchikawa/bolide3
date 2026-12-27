@@ -67,15 +67,15 @@ export default function Rooms() {
           <button type="button" className="btn main" disabled={!data || busy} onClick={() => setName("")}>新しいルーム</button>
           <button type="button" className="btn" style={{ marginLeft: "auto" }} onClick={() => void session.signOut().then(() => go("/"))}>ログアウト</button>
         </div>
-        <div className="in tbl">
+        <div className="in tbl rooms">
           {!data ? <p className="empty" role="status">読み込んでいます。</p> : data.rooms.length === 0 ? <p className="empty">まだルームがありません。「新しいルーム」を押すと、参加用の6文字のIDができます。</p> : (
             <table><thead><tr><th>ルーム名</th><th>ID</th><th>受付</th><th>コメント</th><th>自動停止</th><th><span className="sr">操作</span></th></tr></thead>
               <tbody>{data.rooms.map((r) => (
                 <tr key={r.id}>
                   <td><Link href={`/rooms/${r.id}`}>{r.name}</Link></td>
-                  <td>{r.code ? <Link href={`/${r.code}`} title="投稿画面を開く"><RoomIdText id={r.code} /></Link> : "なし"}</td>
-                  <td><Lamp state={r.open ? "on" : "off"} />{r.suspended ? "管理者が停止" : r.open ? "受付中" : "停止中"}</td>
-                  <td>{r.comments}</td><td>{releaseText(r.releaseAt)}</td>
+                  <td data-name="ID">{r.code ? <Link href={`/${r.code}`} title="投稿画面を開く"><RoomIdText id={r.code} /></Link> : "なし"}</td>
+                  <td data-name="受付"><Lamp state={r.open ? "on" : "off"} />{r.suspended ? "管理者が停止" : r.open ? "受付中" : "停止中"}</td>
+                  <td data-name="コメント">{r.comments}</td><td data-name="自動停止">{releaseText(r.releaseAt)}</td>
                   <td><div className="row nowrap">
                     <button type="button" className="btn" disabled={busy || r.suspended} onClick={() => void run(() => (r.open ? api.my.update(r.id, { open: false }) : open(r)))}>{r.open ? "止める" : "受付を始める"}</button>
                     <button type="button" className="btn" onClick={() => go(`/rooms/${r.id}`)}>設定</button>

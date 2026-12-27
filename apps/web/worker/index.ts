@@ -62,5 +62,5 @@ export default {
     const released = await releaseIdleRooms(env, db);
     if (released) console.log(`投稿のないルーム ${released} 件の受付を止めました`);
   },
-  email: (message, env) => receiveMail(message, createDb(env)),
+  email: (message, env) => receiveMail(message, env, createDb(env)),
 } satisfies ExportedHandler<AppEnv>;

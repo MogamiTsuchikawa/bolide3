@@ -92,6 +92,15 @@ DB を変えるときは、先に `db:remote`、次に `deploy`。`BETTER_AUTH_S
 
 `contact@bolide3.mogami.dev` に届いたメールを Worker が受け取り、システム管理者画面の「問い合わせ」に出す。HTML は文字に直し、添付ファイルは名前だけ残す。10MB を超えるメールは受け取らない。
 
+### アクセス解析
+
+Google アナリティクス 4 を使う。測定IDは `apps/web/site.config.ts`、処理は `src/analytics.ts`。
+
+- 送るのは画面の種類だけ。ルームID、ルーム名、コメント、メールアドレスは送らない。管理画面とパスワードの再設定では動かさない
+- gtag.js は読み込んだ直後に、開いている画面のURLとタイトルを自分で送り、あとからの `config` を無視する。先に `set` で値を決める今の順番を変えない
+- 変えたときは、`www.google-analytics.com/g/collect` への送信の中身を必ず見る
+- Analytics 側の設定: 拡張計測機能とGoogle シグナルはオフ、データの保持は2か月。変えるときはプライバシーポリシーも直す
+
 ### 保存期間
 
 プライバシーポリシー (`apps/web/src/pages/Legal.tsx`) に書いた期間と、実際の削除 (`worker/retention.ts`、`worker/room-object.ts`) を必ず合わせる。

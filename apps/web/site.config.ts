@@ -7,6 +7,8 @@ type Site = {
   /** 自分で用意した利用規約とプライバシーポリシーのURL。null なら画面に出さない */
   terms: string | null;
   privacy: string | null;
+  /** Google アナリティクス 4 の測定ID。null なら計測しない */
+  analytics: string | null;
 };
 
 export const site: Site = {
@@ -15,11 +17,18 @@ export const site: Site = {
   contact: "contact@bolide3.mogami.dev",
   terms: "/terms",
   privacy: "/privacy",
+  analytics: "G-J9XMFV6EH7",
 };
+
+const OFFICIAL = { domain: "bolide3.mogami.dev", analytics: "G-J9XMFV6EH7" };
 
 /** src/pages/Legal.tsx の文面は bolide3.mogami.dev の運営者のもの。ほかの場所では表示しない */
 export const legalFor = ({ domain, terms, privacy }: Site) => {
-  const own = (url: string | null, page: string) => (domain === "bolide3.mogami.dev" || url !== page ? url : null);
+  const own = (url: string | null, page: string) => (domain === OFFICIAL.domain || url !== page ? url : null);
   return { terms: own(terms, "/terms"), privacy: own(privacy, "/privacy") };
 };
 export const legal = legalFor(site);
+
+/** 測定IDを書き換え忘れても、ほかのサイトの計測が公式のサービスに混ざらないようにする */
+export const analyticsFor = ({ domain, analytics }: Site) => (domain === OFFICIAL.domain || analytics !== OFFICIAL.analytics ? analytics : null);
+export const analytics = analyticsFor(site);
