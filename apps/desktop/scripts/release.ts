@@ -53,6 +53,7 @@ let mac: Artifact | undefined, windows: Artifact | undefined;
 if (only !== "windows") {
   const target = "universal-apple-darwin";
   build(target, "app,dmg");
+  // トップページは、更新用のファイル名から dmg の名前を作る (apps/web/src/downloads.ts)
   collect(target, `dmg/bolide3_${version}_universal.dmg`, `bolide3_${version}_mac.dmg`);
   mac = signed(target, "macos/bolide3.app.tar.gz", `bolide3_${version}_mac.app.tar.gz`);
 }

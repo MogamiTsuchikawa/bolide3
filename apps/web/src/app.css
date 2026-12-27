@@ -81,6 +81,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;color:#000;t
 .cards.four li{border-top:3px solid var(--teal);padding-top:12px}
 .cards i{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;background:var(--navy);color:#fff;font-style:normal;font-size:18px;font-weight:700}
 .band .notice{margin:20px 0 0}
+.download{margin-top:20px;padding:20px;background:#fff;scroll-margin-top:72px;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px #dfdfdf;line-height:1.75}
+.download h3{font-size:17px;font-weight:700;margin:0 0 6px}
+.download p{margin:0;word-break:auto-phrase}
+.download-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:16px;margin:16px 0}
+.download-buttons .btn{width:100%;min-height:52px;font-size:16px}
+.download-buttons small{display:block;margin-top:4px;text-align:center;font-size:13px;color:#444}
+.download details{margin-top:10px}
+.download summary{padding:8px 0;cursor:pointer;font-weight:700}
+.download ol{margin:0 0 8px;padding-left:24px}
 .start{color:#fff;text-align:center;padding:56px 0}
 .start h2{margin-bottom:10px}
 .start .btn{max-width:320px;margin-top:10px;font-size:16px;min-height:52px}
@@ -139,7 +148,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;color:#000;t
   .lead h1{font-size:28px}.lead p{font-size:15px}
   .band h2,.start h2{font-size:21px}
   .panel{padding:14px}
-  .cards.four{grid-template-columns:minmax(0,1fr)}
+  .cards.four,.download-buttons{grid-template-columns:minmax(0,1fr)}
+  .download{padding:16px}
+  .site-head nav a[href='#download']{display:none}
   .site .taskbar{display:grid;gap:0}.site .taskbar a{padding:8px 0}
 }
 
